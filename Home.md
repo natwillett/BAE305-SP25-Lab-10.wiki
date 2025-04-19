@@ -41,14 +41,293 @@ The goal of this lab was to develop user-friendly code that can efficiently loca
 
 **Part 1**
 
+The following prompts were used to get to our final code to create a map that pinpoints the location of every station in the database.
+
+**Part 1: Prompt 1**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Generate a python function to filter the database.|ChatGPT- o3-mini-high|Hello will you please generate a Python function that accesses the database of the attached file , filters for the names of water quality measurement sites, and displays the location information for all sites without repetition.|
+
+**Part 1: Prompt 2**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Create a map to pinpoint the location of every station|ChatGPT- o3-mini-high|Hi can you please create a map that pinpoints the location of every station in the database.|
+
+The following code was used to create the final station map. 
+
+```cpp
+import pandas as pd
+import folium
+
+def create_station_map(csv_file, output_html='station_map.html'):
+    # Read the CSV file into a DataFrame
+    df = pd.read_csv(csv_file)
+    
+    # Filter for relevant columns: station name, latitude, and longitude.
+    df_filtered = df[['MonitoringLocationName', 'LatitudeMeasure', 'LongitudeMeasure']]
+    
+    # Drop rows that do not have valid latitude and longitude values
+    df_filtered = df_filtered.dropna(subset=['LatitudeMeasure', 'LongitudeMeasure'])
+    
+    # Optionally, remove duplicate station entries
+    df_filtered = df_filtered.drop_duplicates(subset=['MonitoringLocationName', 'LatitudeMeasure', 'LongitudeMeasure'])
+    
+    # Calculate the center of the map by taking the mean of the coordinates
+    center_lat = df_filtered['LatitudeMeasure'].mean()
+    center_lon = df_filtered['LongitudeMeasure'].mean()
+    
+    # Create a folium map centered at the calculated mean coordinates
+    station_map = folium.Map(location=[center_lat, center_lon], zoom_start=6)
+    
+    # Add a marker for each station
+    for _, row in df_filtered.iterrows():
+        folium.Marker(
+            location=[row['LatitudeMeasure'], row['LongitudeMeasure']],
+            popup=row['MonitoringLocationName']
+        ).add_to(station_map)
+    
+    # Save the map to an HTML file (or display it in a Jupyter Notebook)
+    station_map.save(output_html)
+    print(f"Map has been saved to {output_html}")
+    
+    return station_map
+
+# Example usage:
+map_object = create_station_map('/mnt/data/station.csv')
+
+```
 
 **Part 2**
 
+**Part 2: Prompt 1**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Generate a Python function that accesses the narrowresult.csv database and creates a plot of the characteristic vs time.|ChatGPT- o3-mini-high|Hi, can you please generate a Python function that accesses the database, filters for a desired water quality characteristic, and plots the results. Each site should be represented as a separate line with a different color, where the Y-axis represents the measured values and the X-axis represents time|
+
+**Part 2: Prompt 2**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Create a code to select two characteristics and plot the results|ChatGPT- o3-mini-high|Could you please modify the code such that you can ask for two characteristics at the same time?|
+
+The following code was used to plot both characteristics on one graph.
+
+```cpp
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def plot_two_characteristics(csv_file, characteristic1, characteristic2):
+    """
+    Reads a CSV file containing water quality data, filters the data for two specified characteristics,
+    and plots the measured values over time for each monitoring site in separate subplots.
+    
+    Parameters:
+      - csv_file: str, path to the CSV file.
+      - characteristic1: str, the first water quality characteristic to filter by.
+      - characteristic2: str, the second water quality characteristic to filter by.
+      
+    The CSV file is expected to have at least the following columns:
+      - 'CharacteristicName': The water quality characteristic measured.
+      - 'ActivityStartDate': The date/time when the measurement was taken.
+      - 'ResultMeasureValue': The numeric value of the measurement.
+      - 'MonitoringLocationIdentifier': The name or identifier of the measurement site.
+    """
+    # Load the data
+    df = pd.read_csv(csv_file)
+    
+    # Filter for the two desired characteristics
+    df = df[df['CharacteristicName'].isin([characteristic1, characteristic2])].copy()
+    
+    # Convert 'ActivityStartDate' to datetime and 'ResultMeasureValue' to numeric
+    df['ActivityStartDate'] = pd.to_datetime(df['ActivityStartDate'], errors='coerce')
+    df['ResultMeasureValue'] = pd.to_numeric(df['ResultMeasureValue'], errors='coerce')
+    
+    # Drop rows with invalid date or measurement values
+    df.dropna(subset=['ActivityStartDate', 'ResultMeasureValue'], inplace=True)
+    
+    # Create two subplots, one for each characteristic
+    fig, axes = plt.subplots(nrows=2, ncols=1, figsize=(12, 10), sharex=True)
+    
+    # Loop through each characteristic and its corresponding subplot
+    for ax, char in zip(axes, [characteristic1, characteristic2]):
+        df_char = df[df['CharacteristicName'] == char]
+        # Group by site and plot each site's time series
+        for site, group in df_char.groupby('MonitoringLocationIdentifier'):
+            group_sorted = group.sort_values('ActivityStartDate')
+            ax.plot(group_sorted['ActivityStartDate'], group_sorted['ResultMeasureValue'], marker='o', label=site)
+        ax.set_title(f"Time Series for {char}")
+        ax.set_ylabel("Measured Value")
+        ax.legend(title="Site", bbox_to_anchor=(1.05, 1), loc='upper left')
+    
+    axes[-1].set_xlabel("Time")
+    plt.tight_layout()
+    plt.show()
+
+# Example usage:
+# plot_two_characteristics('/mnt/data/narrowresult.csv', 'pH', 'Dissolved Oxygen')
+
+```
 
 **Part 3**
 
+**Part 3: Prompt 1**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Create an app from streamlit to run the code we created in part 1 and 2|ChatGPT- o3-mini-high|Could you please develop a streamlit app that allows the user to upload both databases used in part 1 and part 2 to search for a contaminant in the databases. Once a contaminant has been selected you should be able to define the range of values and dates that you want to show. After modifying the ranges, update the map showing the location of the stations with the contaminant within that range and measured during the time frame. It should also show you a trend over time of the contaminant in all the stations shown. |
+
+**Part 3: Prompt 2**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Debug the streamlit app to produce the map|Gemini Flash 2.0|hi queen!! please help me i am struggling with my code on streamlit to produce a map of the stations. how should i alter my code so that when the app runs it|
+
+**Part 3: Prompt 3**
+|Goal|Model|Prompt|
+|-----------|----------|----------|
+|Debug debug debug|Gemini Flash 2.0|how can we adjust the code so a map of filtered stations is produced every time a characteristic is selected|
+
+The following code was used to create our streamlit app. 
+```cpp
+import streamlit as st
+import pandas as pd
+import folium
+from streamlit_folium import st_folium
+import matplotlib.pyplot as plt
+import datetime
+
+# Use caching to speed up file loading
+@st.cache_data
+def load_station_data(file):
+    df = pd.read_csv(file)
+    # Ensure valid coordinates are present
+    df = df.dropna(subset=['LatitudeMeasure', 'LongitudeMeasure'])
+    return df
+
+@st.cache_data
+def load_narrowresult_data(file):
+    df = pd.read_csv(file)
+    # Convert dates and measurement values
+    df['ActivityStartDate'] = pd.to_datetime(df['ActivityStartDate'], errors='coerce')
+    df['ResultMeasureValue'] = pd.to_numeric(df['ResultMeasureValue'], errors='coerce')
+    # Remove rows with missing or invalid date/measurement info
+    df = df.dropna(subset=['ActivityStartDate', 'ResultMeasureValue'])
+    return df
+
+# App title and instructions
+st.title("Contaminant Analysis and Mapping")
+st.write(
+    "Upload the station database and the narrow result database. "
+    "Then select a contaminant, set the measurement and date ranges, "
+    "and view the map and trend plot for the selected contaminant."
+)
+
+# Sidebar file uploaders for both CSV databases
+st.sidebar.header("Upload Databases")
+station_file = st.sidebar.file_uploader("Upload Station Database (CSV)", type=["csv"])
+narrowresult_file = st.sidebar.file_uploader("Upload Narrow Result Database (CSV)", type=["csv"])
+
+if station_file is not None and narrowresult_file is not None:
+    # Load data
+    station_df = load_station_data(station_file)
+    narrowresult_df = load_narrowresult_data(narrowresult_file)
+
+    # --- Data Cleaning (Optional but Recommended) ---
+    station_df["MonitoringLocationName"] = station_df["MonitoringLocationName"].str.strip().str.lower()
+    narrowresult_df["MonitoringLocationName"] = narrowresult_df["MonitoringLocationName"].str.strip().str.lower()
+
+    st.sidebar.header("Contaminant and Filter Options")
+    # Get unique contaminants from the narrowresult database
+    contaminants = narrowresult_df["CharacteristicName"].unique()
+    selected_contaminant = st.sidebar.selectbox("Select Contaminant", contaminants)
+
+    # Filter narrowresult data for the chosen contaminant
+    filtered_initial = narrowresult_df[narrowresult_df["CharacteristicName"] == selected_contaminant]
+    if filtered_initial.empty:
+        st.error("No records found for the selected contaminant.")
+    else:
+        # Define measurement value range
+        min_value = float(filtered_initial["ResultMeasureValue"].min())
+        max_value = float(filtered_initial["ResultMeasureValue"].max())
+        measurement_range = st.sidebar.slider(
+            "Select Measurement Value Range",
+            min_value=min_value, max_value=max_value,
+            value=(min_value, max_value)
+        )
+
+        # Define date range (convert to date objects)
+        min_date = filtered_initial["ActivityStartDate"].min().date()
+        max_date = filtered_initial["ActivityStartDate"].max().date()
+        date_range = st.sidebar.date_input(
+            "Select Date Range", value=(min_date, max_date),
+            min_value=min_date, max_value=max_date
+        )
+        if isinstance(date_range, tuple) and len(date_range) == 2:
+            start_date, end_date = date_range
+        else:
+            start_date = min_date
+            end_date = max_date
+
+        # Filter narrowresult data by contaminant, measurement range, and date range
+        mask = (
+            (narrowresult_df["CharacteristicName"] == selected_contaminant) &
+            (narrowresult_df["ResultMeasureValue"] >= measurement_range[0]) &
+            (narrowresult_df["ResultMeasureValue"] <= measurement_range[1]) &
+            (narrowresult_df["ActivityStartDate"].dt.date >= start_date) &
+            (narrowresult_df["ActivityStartDate"].dt.date <= end_date)
+        )
+        filtered_df = narrowresult_df[mask]
+
+        st.subheader("Filtered Data Overview")
+        st.write(f"Total records: {len(filtered_df)}")
+
+        # Get unique station names from the filtered narrowresult data
+        station_names = filtered_df["MonitoringLocationName"].unique()
+        # Filter station_df for these stations
+        filtered_stations = station_df[station_df["MonitoringLocationName"].isin(station_names)].copy()
+        filtered_stations["LatitudeMeasure"] = pd.to_numeric(filtered_stations["LatitudeMeasure"], errors='coerce')
+        filtered_stations["LongitudeMeasure"] = pd.to_numeric(filtered_stations["LongitudeMeasure"], errors='coerce')
+        filtered_stations = filtered_stations.dropna(subset=['LatitudeMeasure', 'LongitudeMeasure'])
+
+        st.subheader("Map of Stations (Based on Selected Characteristic)")
+        if not filtered_stations.empty:
+            # Compute center of the map for filtered stations
+            center_lat_filtered = filtered_stations["LatitudeMeasure"].mean()
+            center_lon_filtered = filtered_stations["LongitudeMeasure"].mean()
+            m_filtered = folium.Map(location=[center_lat_filtered, center_lon_filtered], zoom_start=6)
+            # Add markers for each station
+            for _, row in filtered_stations.iterrows():
+                folium.Marker(
+                    location=[row["LatitudeMeasure"], row["LongitudeMeasure"]],
+                    popup=row["MonitoringLocationName"]
+                ).add_to(m_filtered)
+            # Display the map using streamlit-folium
+            st_folium(m_filtered, width=700, height=500, key="filtered_map") # Added a key
+        else:
+            st.write("No stations found with the selected criteria for this characteristic.")
+
+        st.subheader("Trend Over Time")
+        # Create a time-series plot for the selected contaminant, grouped by station
+        fig, ax = plt.subplots(figsize=(12, 6))
+        for site, group in filtered_df.groupby("MonitoringLocationName"):
+            group_sorted = group.sort_values("ActivityStartDate")
+            ax.plot(
+                group_sorted["ActivityStartDate"],
+                group_sorted["ResultMeasureValue"],
+                marker="o", label=site
+            )
+        ax.set_xlabel("Time")
+        ax.set_ylabel("Measured Value")
+        ax.set_title(f"Trend Over Time for {selected_contaminant}")
+        ax.legend(title="Station", bbox_to_anchor=(1.05, 1), loc="upper left")
+        plt.tight_layout()
+        st.pyplot(fig)
+else:
+    st.info("Please upload both databases (CSV files) in the sidebar to continue.")
+
+```
+
+XXXXXX URL FOR APP
 
 # Discussion
+
 
 
 # Conclusion
