@@ -415,9 +415,13 @@ XXXXXX URL FOR APP
 
 In this lab we looked at how to combine the use of Python, AI-driven language models, and data visualization tools in solving practical bioenvironmental engineering problems, which in this case, is water quality data analysis. We learned how to prompt engineer and integrate code with streamlit to create a working app for our analysis. 
 The key to prompt engineering is to understand what the data is like first so you know what to ask, and then be polite and professional in your questions. LLMs were trained in formal language, so the more polite you are, the better results you will get.
+
 In part 1, we looked at how to use pandas library to work with the USGS station data to plot the data on a map. We learned the importance of understanding file structure and headers, as well as the need for efficient filtering and deduplication methods. In this part, we successfully created a map of all of the stations listed in the stations csv file. 
+
 In part 2, we needed to parse a much larger dataset containing water quality results. We used python to filter for specific contaminants and visualize trends over time, we observed how data-driven insights can be generated quickly and effectively. Graphing the data revealed spatial and temporal patterns in water quality. After we created the one characteristic graph, we asked ChatGPT to modify the code to show two characteristics at once. Both graphs created by this part are shown in test results above. 
+
 In part 3, we integrated part 1 and part 2 into a web-based data exploration tool using steamlit. This not only showcased the practical application of AI-assisted development but also emphasized the importance of user interface design in scientific communication. This app development provides an example of how modern tools can make complex data more accessible to a wide range of users, including researchers, stakeholders, and the general public. 
+
 Overall, this lab emphasized the growing role of AI and open-source tools in the field of biosystems and environmental engineering. By engaging directly with data, automating complex filtering processes, and building interactive dashboards, we learned how computational tools can enhance decision-making and environmental monitoring in a practical, scalable way.
 
 # Conclusion
