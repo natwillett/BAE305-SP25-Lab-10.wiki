@@ -14,10 +14,16 @@ The goal of this lab was to develop user-friendly code that can efficiently loca
 ## Assembly Procedures
 
 **Part 1**
-
+1. The goal of this part of the lab was to learn how to use the Python library to access a .csv file. To begin, we downloaded a file named station.csv from USGS.
+2. While looking at the contents of the file, we noted each heading and the types of information stored in the database. We noted headings such as ______.
+3. We then prompted ChatGPT 4.0_______ to generate a Python function that can access the database, filters by the name of the water quality measurement site and display information for the location of all sites without repeating.
+4. Finally, we prompted ChatGPT 4.0 ____ to create a map with pinpoints of the location of each station in the database.
 
 **Part 2**
-
+1. The goal of part 2 of the lab was to access a different database that included water quality test results for each location. To start, we downloaded a file named narrowresult.csv from USGS.
+2. While examining the file, we noted the information it contained. It held results of water quality tests such as __________.
+3. We then prompted ChatGPT 4.0______ to generate a function in Python that could reference the database, filter for a desired water characteristic, and present results in a line plot. Each water quality measurement site was represented by a different color line, the x-axis represented time, and the y-axis represented the measured values.
+4. Finally, we modified the code so that we could ask for two characteristics simultaneously.
 
 **Part 3**
 
