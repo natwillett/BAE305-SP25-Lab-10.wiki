@@ -26,7 +26,10 @@ The goal of this lab was to develop user-friendly code that can efficiently loca
 4. Finally, we modified the code so that we could ask for two characteristics simultaneously.
 
 **Part 3**
-
+1. The goal of the final part of lab 10 was to develop a Streamlit app that allows a user to upload the station.csv and narrowresult.csv databases and search for contaminants. To begin, we set up a Streamlit environment on streamlit.io.
+2. Next, we created a new repository on GitHub, and created a file called streamlit_app.py.
+3. On Streamlit, we created an app with a main file path that led to the file we created on GitHub.
+4. Then, we prompted ChatGPT ____ to create an app for Streamlit that could use the information in the databases to search for a specific contaminant, define a range of values and dates to search from, then update the map with the locations of sites that match the search criteria. Additionally, we wanted it to show time trends of the contaminant in all the stations shown on the map.
 
 ## Test Equipment
 - a computer with internet access
@@ -35,13 +38,13 @@ The goal of this lab was to develop user-friendly code that can efficiently loca
 ## Test Procedures
 
 **Part 1**
-
+1. 
 
 **Part 2**
-
+1. 
 
 **Part 3**
-
+1. To test our Streamlit app, we would use the Simple Browser window to run our app. We would then observe what parts of our app were not meeting the criteria that we told ChatGPT ____ to include. We initially ran into an issue where _____.
 
 # Test Results
 
